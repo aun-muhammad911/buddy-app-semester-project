@@ -54,16 +54,13 @@ class _HomePageState extends State<HomePage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppColors.primary, AppColors.primaryLight],
-                    ),
-                    borderRadius: BorderRadius.circular(16),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: Image.asset(
+                    'assets/gamebuddy_logo.jpg',
+                    width: 80,
+                    height: 80,
                   ),
-                  child: const Icon(Icons.fitness_center, color: Colors.white),
                 ),
                 const SizedBox(height: 20),
                 Text(

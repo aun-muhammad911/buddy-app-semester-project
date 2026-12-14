@@ -23,18 +23,33 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void login() {
-    if (emailController.text.trim().isEmpty ||
-        passwordController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter your email and password.')),
-      );
-      return;
-    }
+    try {
+      final email = emailController.text.trim();
+      final password = passwordController.text;
+      final emailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (context) => const HomePage()),
-    );
+      if (email.isEmpty || password.isEmpty) {
+        throw const FormatException('Please enter your email and password.');
+      }
+      if (!emailPattern.hasMatch(email)) {
+        throw const FormatException('Please enter a valid email address.');
+      }
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const HomePage()),
+      );
+    } on FormatException catch (error) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error.message)));
+    } catch (_) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Something went wrong. Please try again.'),
+        ),
+      );
+    }
   }
 
   @override
@@ -48,18 +63,12 @@ class _LoginPageState extends State<LoginPage> {
               constraints: const BoxConstraints(maxWidth: 420),
               child: Column(
                 children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [AppColors.primary, AppColors.primaryLight],
-                      ),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: const Icon(
-                      Icons.fitness_center,
-                      color: Colors.white,
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Image.asset(
+                      'assets/gamebuddy_logo.jpg',
+                      width: 80,
+                      height: 80,
                     ),
                   ),
                   const SizedBox(height: 14),

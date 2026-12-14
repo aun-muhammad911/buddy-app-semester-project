@@ -26,31 +26,48 @@ class _SignupPageState extends State<SignupPage> {
   }
 
   void signup() {
-    String message = '';
+    try {
+      final name = nameController.text.trim();
+      final email = emailController.text.trim();
+      final password = passwordController.text;
+      final confirmPassword = confirmController.text;
+      final emailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 
-    if (nameController.text.trim().isEmpty ||
-        emailController.text.trim().isEmpty ||
-        passwordController.text.isEmpty ||
-        confirmController.text.isEmpty) {
-      message = 'Please fill in all fields.';
-    } else if (passwordController.text.length < 6) {
-      message = 'Password must be at least 6 characters.';
-    } else if (passwordController.text != confirmController.text) {
-      message = 'Passwords do not match.';
-    }
+      if (name.isEmpty ||
+          email.isEmpty ||
+          password.isEmpty ||
+          confirmPassword.isEmpty) {
+        throw const FormatException('Please fill in all fields.');
+      }
+      if (name.length < 2) {
+        throw const FormatException('Name must have at least 2 letters.');
+      }
+      if (!emailPattern.hasMatch(email)) {
+        throw const FormatException('Please enter a valid email address.');
+      }
+      if (password.length < 6) {
+        throw const FormatException('Password must be at least 6 characters.');
+      }
+      if (password != confirmPassword) {
+        throw const FormatException('Passwords do not match.');
+      }
 
-    if (message.isNotEmpty) {
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (context) => const HomePage()),
+        (route) => false,
+      );
+    } on FormatException catch (error) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(message)));
-      return;
+      ).showSnackBar(SnackBar(content: Text(error.message)));
+    } catch (_) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Something went wrong. Please try again.'),
+        ),
+      );
     }
-
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (context) => const HomePage()),
-      (route) => false,
-    );
   }
 
   @override
@@ -64,18 +81,12 @@ class _SignupPageState extends State<SignupPage> {
               constraints: const BoxConstraints(maxWidth: 420),
               child: Column(
                 children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [AppColors.primary, AppColors.primaryLight],
-                      ),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: const Icon(
-                      Icons.fitness_center,
-                      color: Colors.white,
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Image.asset(
+                      'assets/gamebuddy_logo.jpg',
+                      width: 80,
+                      height: 80,
                     ),
                   ),
                   const SizedBox(height: 14),
