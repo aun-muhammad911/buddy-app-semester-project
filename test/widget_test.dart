@@ -2,8 +2,52 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/main.dart';
 import 'package:buddy/home_page.dart';
+import 'package:buddy/team_form_page.dart';
 
 void main() {
+  testWidgets('Create form checks the team name', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: TeamFormPage(sport: 'Cricket', sportIcon: Icons.sports_cricket),
+      ),
+    );
+    await tester.drag(find.byType(ListView), const Offset(0, -700));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -700));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -700));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -700));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create team'));
+    await tester.pump();
+
+    expect(find.text('Team name must be 2 to 60 characters.'), findsOneWidget);
+  });
+
+  testWidgets('Create tab opens the sport form', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: HomePage()));
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose your sport'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Cricket'));
+    await tester.tap(find.text('Cricket'));
+    await tester.pumpAndSettle();
+    expect(find.text('Team identity'), findsOneWidget);
+    expect(find.text('Team name *'), findsOneWidget);
+  });
+
   testWidgets('Home cards fit a short phone screen', (tester) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1;

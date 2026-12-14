@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
+import 'create_team_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -316,7 +317,11 @@ class _HomePageState extends State<HomePage> {
           ],
         ),
       ),
-      body: selectedTab == 0 ? homeContent() : otherTabContent(),
+      body: selectedTab == 0
+          ? homeContent()
+          : selectedTab == 1
+          ? CreateTeamPage(onBack: () => openTab(0))
+          : otherTabContent(),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: selectedTab,
         onTap: openTab,
