@@ -1,8 +1,43 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/main.dart';
+import 'package:buddy/home_page.dart';
 
 void main() {
+  testWidgets('Home cards fit a short phone screen', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: HomePage()));
+
+    expect(find.text('Create a Team'), findsOneWidget);
+    expect(find.text('Join a Team'), findsOneWidget);
+    expect(find.byType(Scrollable), findsNothing);
+  });
+
+  testWidgets('Home page works on a small phone', (tester) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: HomePage()));
+
+    expect(find.text('Hi, Aun Muhammad'), findsOneWidget);
+    expect(find.text('Create a Team'), findsOneWidget);
+    expect(find.text('Join a Team'), findsOneWidget);
+    expect(find.text('Get started'), findsOneWidget);
+    expect(find.text('Find a team'), findsOneWidget);
+    expect(find.byType(Scrollable), findsNothing);
+    expect(find.text('Built for athletes, by athletes'), findsNothing);
+
+    await tester.tap(find.text('Join a Team'));
+    await tester.pump();
+    expect(find.text('Join a team screen will be here.'), findsOneWidget);
+  });
+
   testWidgets('Wrong email does not open home', (tester) async {
     await tester.pumpWidget(const MyApp());
 
