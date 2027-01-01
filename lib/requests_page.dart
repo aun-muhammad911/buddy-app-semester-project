@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 import 'buddy_preview.dart';
-import 'joined_match_page.dart';
+import 'match_page.dart';
 import 'sample_request_card.dart';
 import 'sent_request_card.dart';
 
@@ -25,8 +25,11 @@ class _RequestsPageState extends State<RequestsPage> {
     'date': '24/12/2026',
     'time': '09:00 AM',
     'roster': '0/5 joined',
+    'occupied': '0/5',
     'setup': 'Friendly',
     'slots': '5 slots open',
+    'captain': 'Sample Captain',
+    'description': 'A friendly cricket match in Gulberg.',
   };
   final sampleJoinedTeam = const <String, String>{
     'name': 'DHA Football Squad',
@@ -36,6 +39,7 @@ class _RequestsPageState extends State<RequestsPage> {
     'date': '27/12/2026',
     'time': '05:00 PM',
     'roster': '2/5',
+    'occupied': '2/5',
     'captain': 'Sample Captain',
     'player': 'Sample Player',
     'description': 'A friendly football match for the weekend.',
@@ -378,7 +382,10 @@ class _RequestsPageState extends State<RequestsPage> {
             ),
             const SizedBox(height: 10),
             OutlinedButton.icon(
-              onPressed: showSampleMessage,
+              onPressed: () {
+                Navigator.pop(sheetContext);
+                openMatch(sampleTeam);
+              },
               icon: const Icon(Icons.shield_outlined),
               label: const Text('Match Page'),
             ),
@@ -508,14 +515,14 @@ class _RequestsPageState extends State<RequestsPage> {
     );
   }
 
-  void openJoinedDetails() {
+  void openMatch(Map<String, String> team) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => JoinedMatchPage(team: sampleJoinedTeam),
-      ),
+      MaterialPageRoute(builder: (context) => MatchPage(team: team)),
     );
   }
+
+  void openJoinedDetails() => openMatch(sampleJoinedTeam);
 
   Widget joinedTeamCard() {
     return Container(

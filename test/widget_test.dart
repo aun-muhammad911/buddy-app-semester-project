@@ -7,6 +7,33 @@ import 'package:buddy/requests_page.dart';
 import 'package:buddy/team_form_page.dart';
 
 void main() {
+  testWidgets('Created sample opens the Match Page from details', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: RequestsPage()));
+    await tester.tap(find.text('Created'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Details'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).last, const Offset(0, -400));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Match Page'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('SAMPLE CRICKET MATCH'), findsOneWidget);
+    expect(find.text('Team Members'), findsOneWidget);
+    expect(find.text('Sample Captain'), findsOneWidget);
+    expect(find.text('Player'), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('SAMPLE TEAM'), findsOneWidget);
+  });
+
   testWidgets('Buddies sample card opens details without a real action', (
     tester,
   ) async {

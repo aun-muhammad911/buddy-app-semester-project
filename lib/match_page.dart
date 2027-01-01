@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
-class JoinedMatchPage extends StatelessWidget {
+class MatchPage extends StatelessWidget {
   final Map<String, String> team;
 
-  const JoinedMatchPage({super.key, required this.team});
+  const MatchPage({super.key, required this.team});
 
   Widget matchInfo(IconData icon, String label, String value) {
     return Container(
@@ -45,6 +45,40 @@ class JoinedMatchPage extends StatelessWidget {
     );
   }
 
+  Widget memberCard(String name, String role) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.secondary,
+        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          const CircleAvatar(
+            backgroundColor: AppColors.card,
+            child: Icon(Icons.person_outline, color: AppColors.primary),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, style: const TextStyle(fontWeight: FontWeight.bold)),
+                Text(
+                  role,
+                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -65,13 +99,26 @@ class JoinedMatchPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'SAMPLE ${team['sport']!.toUpperCase()} MATCH',
-                  style: const TextStyle(
-                    color: AppColors.primary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                  ),
+                Row(
+                  children: [
+                    Icon(
+                      team['sport'] == 'Football'
+                          ? Icons.sports_soccer
+                          : Icons.sports_cricket,
+                      color: AppColors.primary,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'SAMPLE ${team['sport']!.toUpperCase()} MATCH',
+                        style: const TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 10),
                 Text(
@@ -105,7 +152,7 @@ class JoinedMatchPage extends StatelessWidget {
                 matchInfo(
                   Icons.groups_outlined,
                   'Slots',
-                  '${team['roster']} occupied',
+                  '${team['occupied']} occupied',
                 ),
                 const SizedBox(height: 12),
                 const Text(
@@ -117,8 +164,9 @@ class JoinedMatchPage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                matchInfo(Icons.person_outline, 'Captain', team['captain']!),
-                matchInfo(Icons.person_outline, 'Player', team['player']!),
+                memberCard(team['captain']!, 'Captain'),
+                if (team['player'] != null)
+                  memberCard(team['player']!, 'Player'),
               ],
             ),
           ),
