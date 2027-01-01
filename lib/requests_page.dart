@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
+import 'joined_match_page.dart';
 
 class RequestsPage extends StatefulWidget {
   const RequestsPage({super.key});
@@ -12,7 +13,7 @@ class RequestsPage extends StatefulWidget {
 class _RequestsPageState extends State<RequestsPage> {
   int selectedTab = 0;
 
-  // shortcut: this card is a preview until created teams come from the backend.
+  // shortcut: these cards are previews until teams come from the backend.
   final sampleTeam = const <String, String>{
     'name': 'Lahore Weekend XI',
     'sport': 'Cricket',
@@ -22,6 +23,18 @@ class _RequestsPageState extends State<RequestsPage> {
     'time': '09:00 AM',
     'roster': '0/5 joined',
     'setup': 'Friendly',
+  };
+  final sampleJoinedTeam = const <String, String>{
+    'name': 'DHA Football Squad',
+    'sport': 'Football',
+    'venue': 'DHA Sports Ground',
+    'area': 'DHA / Bedian Side',
+    'date': '27/12/2026',
+    'time': '05:00 PM',
+    'roster': '2/5',
+    'captain': 'Sample Captain',
+    'player': 'Sample Player',
+    'description': 'A friendly football match for the weekend.',
   };
 
   final tabNames = const [
@@ -342,6 +355,147 @@ class _RequestsPageState extends State<RequestsPage> {
     );
   }
 
+  void openJoinedDetails() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => JoinedMatchPage(team: sampleJoinedTeam),
+      ),
+    );
+  }
+
+  Widget joinedTeamCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'SAMPLE TEAM',
+            style: TextStyle(
+              color: AppColors.primary,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1,
+            ),
+          ),
+          const SizedBox(height: 8),
+          InkWell(
+            onTap: openJoinedDetails,
+            child: Row(
+              children: [
+                Container(
+                  width: 50,
+                  height: 50,
+                  decoration: BoxDecoration(
+                    color: AppColors.secondary,
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  child: const Icon(
+                    Icons.sports_soccer,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        sampleJoinedTeam['name']!,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        '${sampleJoinedTeam['venue']}, ${sampleJoinedTeam['area']}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const Text(
+                  'Joined',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            '${sampleJoinedTeam['date']} · ${sampleJoinedTeam['time']}',
+            style: const TextStyle(color: AppColors.muted),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            '${sampleJoinedTeam['roster']} joined',
+            style: const TextStyle(color: AppColors.muted),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Captain: ${sampleJoinedTeam['captain']}',
+            style: const TextStyle(color: AppColors.muted),
+          ),
+          const Divider(height: 26, color: AppColors.border),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              Chip(label: Text(sampleJoinedTeam['captain']!)),
+              Chip(label: Text(sampleJoinedTeam['player']!)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: openJoinedDetails,
+                  child: const Text('Details', style: TextStyle(fontSize: 12)),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: FilledButton(
+                  onPressed: showSampleMessage,
+                  child: const Text(
+                    'Team Chat',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: showSampleMessage,
+                  child: const Text('Leave', style: TextStyle(fontSize: 12)),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -430,7 +584,7 @@ class _RequestsPageState extends State<RequestsPage> {
                                   ),
                                   const SizedBox(width: 5),
                                   Text(
-                                    index == 1 ? '1' : '0',
+                                    index == 1 || index == 2 ? '1' : '0',
                                     style: TextStyle(
                                       color: active
                                           ? AppColors.primary
@@ -462,6 +616,8 @@ class _RequestsPageState extends State<RequestsPage> {
                 const SizedBox(height: 18),
                 if (selectedTab == 1)
                   createdTeamCard()
+                else if (selectedTab == 2)
+                  joinedTeamCard()
                 else
                   Container(
                     width: double.infinity,

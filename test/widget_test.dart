@@ -54,7 +54,14 @@ void main() {
     expect(find.text('SAMPLE CREATED TEAM'), findsNothing);
     await tester.tap(find.text('Joined'));
     await tester.pump();
-    expect(find.text('No joined teams'), findsOneWidget);
+    expect(find.text('DHA Football Squad'), findsOneWidget);
+    await tester.tap(find.text('Details'));
+    await tester.pumpAndSettle();
+    expect(find.text('Team Members'), findsOneWidget);
+    expect(find.text('Sample Captain'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('SAMPLE TEAM'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('CREATE A TEAM'), findsOneWidget);
