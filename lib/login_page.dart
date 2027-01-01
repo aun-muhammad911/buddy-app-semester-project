@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
+import 'admin_login_page.dart';
 import 'home_page.dart';
 import 'signup_page.dart';
 
@@ -33,6 +34,9 @@ class _LoginPageState extends State<LoginPage> {
       }
       if (!emailPattern.hasMatch(email)) {
         throw const FormatException('Please enter a valid email address.');
+      }
+      if (email.toLowerCase() == 'admin@gamebuddy.com') {
+        throw const FormatException('Please use Admin Login.');
       }
 
       Navigator.pushReplacement(
@@ -183,6 +187,15 @@ class _LoginPageState extends State<LoginPage> {
                         child: const Text('Sign up'),
                       ),
                     ],
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const AdminLoginPage(),
+                      ),
+                    ),
+                    child: const Text('Admin Login'),
                   ),
                 ],
               ),
