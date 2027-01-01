@@ -7,6 +7,47 @@ import 'package:buddy/requests_page.dart';
 import 'package:buddy/team_form_page.dart';
 
 void main() {
+  testWidgets('Manage sample request does not change status', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: RequestsPage()));
+    expect(find.text('SAMPLE PLAYER REQUEST'), findsOneWidget);
+    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Approve'));
+    await tester.pump();
+    expect(
+      find.text('Sample request only. No player was approved.'),
+      findsOneWidget,
+    );
+    expect(find.text('Pending'), findsOneWidget);
+    ScaffoldMessenger.of(
+      tester.element(find.byType(RequestsPage)),
+    ).removeCurrentSnackBar();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Reject'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reject request?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pending'), findsOneWidget);
+
+    await tester.tap(find.text('Reject'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reject').last);
+    await tester.pump();
+    expect(
+      find.text('Sample request only. No player was rejected.'),
+      findsOneWidget,
+    );
+    expect(find.text('Pending'), findsOneWidget);
+  });
+
   testWidgets('Created team card fits a small phone', (tester) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1;
@@ -40,7 +81,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Manage your teams and requests.'), findsOneWidget);
-    expect(find.text('No team requests'), findsOneWidget);
+    expect(find.text('SAMPLE PLAYER REQUEST'), findsOneWidget);
     await tester.tap(find.text('Created'));
     await tester.pump();
     expect(find.text('SAMPLE TEAM'), findsOneWidget);

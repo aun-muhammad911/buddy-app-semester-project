@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 import 'joined_match_page.dart';
+import 'management_request_card.dart';
 
 class RequestsPage extends StatefulWidget {
   const RequestsPage({super.key});
@@ -23,6 +24,7 @@ class _RequestsPageState extends State<RequestsPage> {
     'time': '09:00 AM',
     'roster': '0/5 joined',
     'setup': 'Friendly',
+    'slots': '5 slots open',
   };
   final sampleJoinedTeam = const <String, String>{
     'name': 'DHA Football Squad',
@@ -76,6 +78,37 @@ class _RequestsPageState extends State<RequestsPage> {
         content: Text(
           'This is a sample team. This action is not available yet.',
         ),
+      ),
+    );
+  }
+
+  void showRequestMessage(String action) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Sample request only. No player was $action.')),
+    );
+  }
+
+  void confirmReject() {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Reject request?'),
+        content: Text(
+          'Are you sure you want to reject Sample Player\'s request to join ${sampleTeam['name']}?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              showRequestMessage('rejected');
+            },
+            child: const Text('Reject'),
+          ),
+        ],
       ),
     );
   }
@@ -584,7 +617,7 @@ class _RequestsPageState extends State<RequestsPage> {
                                   ),
                                   const SizedBox(width: 5),
                                   Text(
-                                    index == 1 || index == 2 ? '1' : '0',
+                                    index <= 2 ? '1' : '0',
                                     style: TextStyle(
                                       color: active
                                           ? AppColors.primary
@@ -614,7 +647,13 @@ class _RequestsPageState extends State<RequestsPage> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                if (selectedTab == 1)
+                if (selectedTab == 0)
+                  ManagementRequestCard(
+                    team: sampleTeam,
+                    onApprove: () => showRequestMessage('approved'),
+                    onReject: confirmReject,
+                  )
+                else if (selectedTab == 1)
                   createdTeamCard()
                 else if (selectedTab == 2)
                   joinedTeamCard()
