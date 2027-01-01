@@ -7,6 +7,40 @@ import 'package:buddy/requests_page.dart';
 import 'package:buddy/team_form_page.dart';
 
 void main() {
+  testWidgets('Sent sample request stays pending after cancel preview', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: RequestsPage()));
+    await tester.tap(find.text('Sent'));
+    await tester.pumpAndSettle();
+    expect(find.text('SAMPLE SENT REQUEST'), findsOneWidget);
+    expect(find.text('Model Town Cricket XI'), findsOneWidget);
+    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cancel request?'), findsOneWidget);
+    await tester.tap(find.text('Keep request'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pending'), findsOneWidget);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel request'));
+    await tester.pump();
+    expect(
+      find.text('Sample sent request only. Nothing was cancelled.'),
+      findsOneWidget,
+    );
+    expect(find.text('Pending'), findsOneWidget);
+  });
+
   testWidgets('Invite preview keeps its pending status', (tester) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1;

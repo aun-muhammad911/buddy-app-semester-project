@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'joined_match_page.dart';
 import 'sample_request_card.dart';
+import 'sent_request_card.dart';
 
 class RequestsPage extends StatefulWidget {
   const RequestsPage({super.key});
@@ -46,6 +47,15 @@ class _RequestsPageState extends State<RequestsPage> {
     'date': '29/12/2026',
     'time': '07:00 PM',
     'slots': '1 slot open',
+  };
+  final sampleSentTeam = const <String, String>{
+    'name': 'Model Town Cricket XI',
+    'sport': 'Cricket',
+    'venue': 'Model Town Ground',
+    'area': 'Model Town / Faisal Town',
+    'date': '30/12/2026',
+    'time': '10:00 AM',
+    'slots': '3 slots open',
   };
 
   final tabNames = const [
@@ -122,6 +132,37 @@ class _RequestsPageState extends State<RequestsPage> {
               showInviteMessage('declined');
             },
             child: const Text('Decline'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void confirmCancelSent() {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Cancel request?'),
+        content: Text(
+          'Are you sure you want to cancel your request to join ${sampleSentTeam['name']}?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Keep request'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'Sample sent request only. Nothing was cancelled.',
+                  ),
+                ),
+              );
+            },
+            child: const Text('Cancel request'),
           ),
         ],
       ),
@@ -657,7 +698,7 @@ class _RequestsPageState extends State<RequestsPage> {
                                   ),
                                   const SizedBox(width: 5),
                                   Text(
-                                    index <= 3 ? '1' : '0',
+                                    index <= 4 ? '1' : '0',
                                     style: TextStyle(
                                       color: active
                                           ? AppColors.primary
@@ -703,6 +744,11 @@ class _RequestsPageState extends State<RequestsPage> {
                     isInvite: true,
                     onAccept: () => showInviteMessage('accepted'),
                     onDecline: confirmDeclineInvite,
+                  )
+                else if (selectedTab == 4)
+                  SentRequestCard(
+                    team: sampleSentTeam,
+                    onCancel: confirmCancelSent,
                   )
                 else
                   Container(
