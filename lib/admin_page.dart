@@ -12,6 +12,7 @@ class AdminPage extends StatefulWidget {
 
 class _AdminPageState extends State<AdminPage> {
   String section = 'Dashboard Overview';
+  final scrollController = ScrollController();
   final users = <Map<String, String>>[
     {
       'name': 'Sample Player',
@@ -55,6 +56,12 @@ class _AdminPageState extends State<AdminPage> {
     },
   ];
   final activity = <String>[];
+
+  @override
+  void dispose() {
+    scrollController.dispose();
+    super.dispose();
+  }
 
   void toggleBlock(Map<String, String> user) {
     setState(() {
@@ -116,12 +123,11 @@ class _AdminPageState extends State<AdminPage> {
             ),
           ),
         ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          SingleChildScrollView(
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(58),
+          child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               children:
                   [
@@ -136,14 +142,24 @@ class _AdminPageState extends State<AdminPage> {
                           child: ChoiceChip(
                             label: Text(name),
                             selected: section == name,
-                            onSelected: (_) => setState(() => section = name),
+                            onSelected: (_) {
+                              setState(() => section = name);
+                              if (scrollController.hasClients) {
+                                scrollController.jumpTo(0);
+                              }
+                            },
                           ),
                         ),
                       )
                       .toList(),
             ),
           ),
-          const SizedBox(height: 20),
+        ),
+      ),
+      body: ListView(
+        controller: scrollController,
+        padding: const EdgeInsets.all(20),
+        children: [
           if (section == 'Dashboard Overview') ...[
             const Text(
               'Dashboard Overview',

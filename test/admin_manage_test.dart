@@ -3,6 +3,34 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('Admin tabs stay visible and open each section at the top', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: AdminPage()));
+    final usersTab = find.widgetWithText(ChoiceChip, 'Manage Users');
+    await tester.ensureVisible(usersTab);
+    await tester.tap(usersTab);
+    await tester.pumpAndSettle();
+
+    final list = tester.widget<ListView>(find.byType(ListView));
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(list.controller!.offset, greaterThan(0));
+    expect(tester.getTopLeft(usersTab).dy, lessThan(200));
+
+    final teamsTab = find.widgetWithText(ChoiceChip, 'Manage Teams');
+    await tester.ensureVisible(teamsTab);
+    await tester.tap(teamsTab);
+    await tester.pumpAndSettle();
+    expect(list.controller!.offset, 0);
+    expect(find.text('Team Requests'), findsOneWidget);
+  });
+
   testWidgets('Sample admin actions update lists and dashboard', (
     tester,
   ) async {
