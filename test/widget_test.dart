@@ -2,9 +2,173 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/main.dart';
 import 'package:buddy/home_page.dart';
+import 'package:buddy/join_teams_page.dart';
+import 'package:buddy/requests_page.dart';
 import 'package:buddy/team_form_page.dart';
 
 void main() {
+  testWidgets('Created team card fits a small phone', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: RequestsPage()));
+    await tester.tap(find.text('Created'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -350));
+    await tester.pumpAndSettle();
+    expect(find.text('Details'), findsOneWidget);
+    expect(find.text('Team Chat'), findsOneWidget);
+    expect(find.text('Cancel'), findsOneWidget);
+  });
+
+  testWidgets('Requests page opens from create form and switches tabs', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: TeamFormPage(sport: 'Cricket', sportIcon: Icons.sports_cricket),
+      ),
+    );
+    await tester.tap(find.text('Requests'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Manage your teams and requests.'), findsOneWidget);
+    expect(find.text('No team requests'), findsOneWidget);
+    await tester.tap(find.text('Created'));
+    await tester.pump();
+    expect(find.text('SAMPLE TEAM'), findsOneWidget);
+    expect(find.text('Lahore Weekend XI'), findsOneWidget);
+    await tester.tap(find.text('Details'));
+    await tester.pumpAndSettle();
+    expect(find.text('SAMPLE CREATED TEAM'), findsOneWidget);
+    expect(find.text('JOINED PLAYERS'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close team details'));
+    await tester.pumpAndSettle();
+    expect(find.text('SAMPLE CREATED TEAM'), findsNothing);
+    await tester.tap(find.text('Joined'));
+    await tester.pump();
+    expect(find.text('No joined teams'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('CREATE A TEAM'), findsOneWidget);
+  });
+
+  testWidgets('Profile shows website sections and checks required bio', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: HomePage(name: 'Ali Raza', email: 'ali@example.com'),
+      ),
+    );
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('About you'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Location'),
+      350,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Location'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Sports profile'),
+      350,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Sports profile'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Privacy settings'),
+      350,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Privacy settings'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Contact info'),
+      350,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Contact info'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Save profile'),
+      350,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Save profile'));
+    await tester.pump();
+    await tester.scrollUntilVisible(
+      find.text('Bio / About Me'),
+      -350,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Enter a short bio.'), findsOneWidget);
+  });
+
+  testWidgets('Join page filters sample teams by area and search', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: HomePage()));
+    await tester.tap(find.text('Join'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cricket'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Available teams'), findsOneWidget);
+    expect(find.text('No Cricket teams found'), findsOneWidget);
+
+    await tester.tap(find.text('Choose your Lahore area').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Gulberg / Liberty').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Gulberg Cricket Club'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'no match');
+    await tester.pump();
+    expect(find.text('No Cricket teams found'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '');
+    await tester.pump();
+    await tester.drag(
+      find
+          .descendant(
+            of: find.byType(JoinTeamsPage),
+            matching: find.byType(ListView),
+          )
+          .first,
+      const Offset(0, -900),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tap for details'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('MATCH DATE'), findsOneWidget);
+    await tester.drag(find.byType(ListView).last, const Offset(0, -700));
+    await tester.pumpAndSettle();
+    expect(find.text('Joined Players'), findsOneWidget);
+    expect(find.text('Request to Join'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close team details'));
+    await tester.pumpAndSettle();
+    expect(find.text('MATCH DATE'), findsNothing);
+  });
+
   testWidgets('Create form checks the team name', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -79,7 +243,7 @@ void main() {
 
     await tester.tap(find.text('Join a Team'));
     await tester.pump();
-    expect(find.text('Join a team screen will be here.'), findsOneWidget);
+    expect(find.text('Choose your sport'), findsOneWidget);
   });
 
   testWidgets('Wrong email does not open home', (tester) async {
@@ -125,6 +289,6 @@ void main() {
 
     await tester.tap(find.text('Join'));
     await tester.pump();
-    expect(find.text('Join a team screen will be here.'), findsOneWidget);
+    expect(find.text('Choose your sport'), findsOneWidget);
   });
 }

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'team_form_page.dart';
+import 'join_teams_page.dart';
 
 class CreateTeamPage extends StatelessWidget {
   final VoidCallback onBack;
+  final bool isJoin;
 
-  const CreateTeamPage({super.key, required this.onBack});
+  const CreateTeamPage({super.key, required this.onBack, this.isJoin = false});
 
   @override
   Widget build(BuildContext context) {
@@ -57,30 +59,35 @@ class CreateTeamPage extends StatelessWidget {
                   ),
                   borderRadius: BorderRadius.circular(18),
                 ),
-                child: const Icon(
-                  Icons.groups_outlined,
+                child: Icon(
+                  isJoin ? Icons.group_add_outlined : Icons.groups_outlined,
                   color: Colors.white,
                   size: 30,
                 ),
               ),
               const SizedBox(height: 18),
-              const Text.rich(
+              Text.rich(
                 TextSpan(
                   children: [
-                    TextSpan(text: 'Create a '),
-                    TextSpan(
+                    TextSpan(text: isJoin ? 'Join a ' : 'Create a '),
+                    const TextSpan(
                       text: 'Team',
                       style: TextStyle(color: AppColors.primary),
                     ),
                   ],
                 ),
-                style: TextStyle(fontSize: 36, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 36,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Pick the sport you want to lead a squad in.',
+              Text(
+                isJoin
+                    ? 'Pick a sport and jump into the next match near you.'
+                    : 'Pick the sport you want to lead a squad in.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.muted),
+                style: const TextStyle(color: AppColors.muted),
               ),
             ],
           ),
@@ -114,8 +121,15 @@ class CreateTeamPage extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) =>
-                        TeamFormPage(sport: sport.key, sportIcon: sport.value),
+                    builder: (context) => isJoin
+                        ? JoinTeamsPage(
+                            sport: sport.key,
+                            sportIcon: sport.value,
+                          )
+                        : TeamFormPage(
+                            sport: sport.key,
+                            sportIcon: sport.value,
+                          ),
                   ),
                 );
               },
@@ -164,9 +178,9 @@ class CreateTeamPage extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const Text(
-                      'Create',
-                      style: TextStyle(color: AppColors.primary),
+                    Text(
+                      isJoin ? 'Join' : 'Create',
+                      style: const TextStyle(color: AppColors.primary),
                     ),
                     const Icon(
                       Icons.arrow_forward,

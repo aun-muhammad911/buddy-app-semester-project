@@ -54,7 +54,7 @@ class _SignupPageState extends State<SignupPage> {
 
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (context) => const HomePage()),
+        MaterialPageRoute(builder: (context) => HomePage(name: name, email: email)),
         (route) => false,
       );
     } on FormatException catch (error) {

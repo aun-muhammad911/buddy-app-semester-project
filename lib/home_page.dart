@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'create_team_page.dart';
+import 'profile_page.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  final String name;
+  final String email;
+
+  const HomePage({super.key, this.name = 'Aun Muhammad', this.email = ''});
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -11,14 +15,6 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   int selectedTab = 0;
-
-  final titles = ['Home', 'Create Team', 'Join Team', 'Profile'];
-  final messages = [
-    '',
-    'Create a team screen will be here.',
-    'Join a team screen will be here.',
-    'Your profile screen will be here.',
-  ];
 
   void openTab(int tab) {
     setState(() {
@@ -237,51 +233,6 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget otherTabContent() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(28),
-          decoration: BoxDecoration(
-            color: AppColors.card,
-            border: Border.all(color: AppColors.border),
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: Image.asset(
-                  'assets/gamebuddy_logo.jpg',
-                  width: 80,
-                  height: 80,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                titles[selectedTab],
-                style: const TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.foreground,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                messages[selectedTab],
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.muted),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -321,7 +272,9 @@ class _HomePageState extends State<HomePage> {
           ? homeContent()
           : selectedTab == 1
           ? CreateTeamPage(onBack: () => openTab(0))
-          : otherTabContent(),
+          : selectedTab == 2
+          ? CreateTeamPage(onBack: () => openTab(0), isJoin: true)
+          : ProfilePage(name: widget.name, email: widget.email),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: selectedTab,
         onTap: openTab,

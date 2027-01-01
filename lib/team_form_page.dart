@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'app_colors.dart';
 import 'lahore_areas.dart';
+import 'requests_page.dart';
 
 class TeamFormPage extends StatefulWidget {
   final String sport;
@@ -405,6 +406,16 @@ class _TeamFormPageState extends State<TeamFormPage> {
       appBar: AppBar(
         backgroundColor: AppColors.background,
         title: const Text('GameBuddy'),
+        actions: [
+          TextButton.icon(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const RequestsPage()),
+            ),
+            icon: const Icon(Icons.inbox_outlined),
+            label: const Text('Requests'),
+          ),
+        ],
       ),
       body: ListView(
         children: [
