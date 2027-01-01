@@ -96,26 +96,74 @@ class _AdminPageState extends State<AdminPage> {
 
   @override
   Widget build(BuildContext context) {
+    const tabNames = [
+      'Dashboard Overview',
+      'Manage Users',
+      'Manage Teams',
+      'Reports & Complaints',
+    ];
+    const tabIcons = [
+      Icons.dashboard_outlined,
+      Icons.people_outline,
+      Icons.flag_outlined,
+      Icons.report_outlined,
+    ];
+    final screenWidth = MediaQuery.of(context).size.width;
+    final cardWidth = screenWidth >= 380
+        ? (screenWidth - 52) / 2
+        : screenWidth - 40;
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.background,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        title: Row(
           children: [
-            const Text(
-              'ADMIN WORKSPACE',
-              style: TextStyle(fontSize: 11, color: AppColors.primary),
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [AppColors.primary, AppColors.primaryLight],
+                ),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.shield_outlined,
+                color: Colors.white,
+                size: 22,
+              ),
             ),
-            Text(
-              section,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'ADMIN WORKSPACE',
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    section,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
         actions: [
           IconButton(
             tooltip: 'Logout',
-            icon: const Icon(Icons.logout),
+            icon: const Icon(Icons.logout_outlined),
             onPressed: () => Navigator.pushAndRemoveUntil(
               context,
               MaterialPageRoute(builder: (context) => const AdminLoginPage()),
@@ -124,34 +172,50 @@ class _AdminPageState extends State<AdminPage> {
           ),
         ],
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(58),
+          preferredSize: const Size.fromHeight(74),
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
-              children:
-                  [
-                        'Dashboard Overview',
-                        'Manage Users',
-                        'Manage Teams',
-                        'Reports & Complaints',
-                      ]
-                      .map(
-                        (name) => Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: ChoiceChip(
-                            label: Text(name),
-                            selected: section == name,
-                            onSelected: (_) {
-                              setState(() => section = name);
-                              if (scrollController.hasClients) {
-                                scrollController.jumpTo(0);
-                              }
-                            },
+              children: [
+                for (var i = 0; i < tabNames.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      showCheckmark: false,
+                      selectedColor: AppColors.primary,
+                      backgroundColor: AppColors.card,
+                      side: const BorderSide(color: AppColors.border),
+                      label: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            tabIcons[i],
+                            size: 16,
+                            color: section == tabNames[i]
+                                ? Colors.white
+                                : AppColors.muted,
                           ),
-                        ),
-                      )
-                      .toList(),
+                          const SizedBox(width: 6),
+                          Text(tabNames[i]),
+                        ],
+                      ),
+                      labelStyle: TextStyle(
+                        color: section == tabNames[i]
+                            ? Colors.white
+                            : AppColors.muted,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      selected: section == tabNames[i],
+                      onSelected: (_) {
+                        setState(() => section = tabNames[i]);
+                        if (scrollController.hasClients) {
+                          scrollController.jumpTo(0);
+                        }
+                      },
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
@@ -166,28 +230,54 @@ class _AdminPageState extends State<AdminPage> {
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
-            const Text(
-              'Sample preview',
-              style: TextStyle(color: AppColors.muted),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: AppColors.secondary,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const Text(
+                'SAMPLE DATA',
+                style: TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
             const SizedBox(height: 20),
-            AdminCard(
-              title: 'Users',
-              icon: Icons.people_outline,
-              value: '${users.length}',
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                SizedBox(
+                  width: cardWidth,
+                  child: AdminCard(
+                    title: 'Users',
+                    icon: Icons.people_outline,
+                    value: '${users.length}',
+                  ),
+                ),
+                SizedBox(
+                  width: cardWidth,
+                  child: AdminCard(
+                    title: 'Teams',
+                    icon: Icons.flag_outlined,
+                    value: '${teams.length}',
+                  ),
+                ),
+                SizedBox(
+                  width: cardWidth,
+                  child: AdminCard(
+                    title: 'Open reports',
+                    icon: Icons.report_outlined,
+                    value:
+                        '${reports.where((report) => report['status'] == 'Open').length}',
+                  ),
+                ),
+              ],
             ),
-            AdminCard(
-              title: 'Teams',
-              icon: Icons.flag_outlined,
-              value: '${teams.length}',
-            ),
-            AdminCard(
-              title: 'Open reports',
-              icon: Icons.report_outlined,
-              value:
-                  '${reports.where((report) => report['status'] == 'Open').length}',
-            ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 24),
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
@@ -204,14 +294,44 @@ class _AdminPageState extends State<AdminPage> {
                   ),
                   const Divider(height: 24),
                   if (activity.isEmpty)
-                    const Text(
-                      'No activity yet.',
-                      style: TextStyle(color: AppColors.muted),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 20),
+                      child: Center(
+                        child: Column(
+                          children: [
+                            Icon(
+                              Icons.history,
+                              color: AppColors.primary,
+                              size: 28,
+                            ),
+                            SizedBox(height: 8),
+                            Text(
+                              'No activity yet.',
+                              style: TextStyle(color: AppColors.muted),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   for (final action in activity)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Text(action),
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.secondary,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.history,
+                            color: AppColors.primary,
+                            size: 18,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(child: Text(action)),
+                        ],
+                      ),
                     ),
                 ],
               ),
@@ -249,12 +369,19 @@ class AdminCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(18),
+      height: 165,
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.card,
         border: Border.all(color: AppColors.border),
         borderRadius: BorderRadius.circular(20),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x12F84527),
+            blurRadius: 20,
+            offset: Offset(0, 6),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -263,17 +390,22 @@ class AdminCard extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: AppColors.primary,
+              gradient: const LinearGradient(
+                colors: [AppColors.primary, AppColors.primaryLight],
+              ),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, color: Colors.white),
           ),
-          const SizedBox(height: 16),
+          const Spacer(),
           Text(
             value,
             style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
           ),
-          Text(title, style: const TextStyle(color: AppColors.muted)),
+          Text(
+            title,
+            style: const TextStyle(color: AppColors.muted, fontSize: 13),
+          ),
         ],
       ),
     );

@@ -29,6 +29,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(list.controller!.offset, 0);
     expect(find.text('Team Requests'), findsOneWidget);
+
+    final reportsTab = find.widgetWithText(ChoiceChip, 'Reports & Complaints');
+    await tester.ensureVisible(reportsTab);
+    await tester.tap(reportsTab);
+    await tester.pumpAndSettle();
+    expect(find.text('Team report'), findsOneWidget);
   });
 
   testWidgets('Sample admin actions update lists and dashboard', (

@@ -39,11 +39,11 @@ class _AdminManagePageState extends State<AdminManagePage> {
   Widget sampleCard(List<Widget> children) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppColors.secondary,
         border: Border.all(color: AppColors.border),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -59,6 +59,13 @@ class _AdminManagePageState extends State<AdminManagePage> {
         color: AppColors.card,
         border: Border.all(color: AppColors.border),
         borderRadius: BorderRadius.circular(24),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x10F84527),
+            blurRadius: 20,
+            offset: Offset(0, 6),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -77,13 +84,59 @@ class _AdminManagePageState extends State<AdminManagePage> {
       color = const Color(0xFFB42318);
       background = const Color(0xFFFEF3F2);
     }
-    return Chip(
-      label: Text(
-        status,
-        style: TextStyle(color: color, fontWeight: FontWeight.w600),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: background,
+        border: Border.all(color: color.withAlpha(80)),
+        borderRadius: BorderRadius.circular(20),
       ),
-      backgroundColor: background,
-      side: BorderSide(color: color),
+      child: Text(
+        status,
+        style: TextStyle(
+          color: color,
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+
+  Widget detailRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 7),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 72,
+            child: Text(label, style: const TextStyle(color: AppColors.muted)),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget sampleLabel() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: AppColors.secondary,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: const Text(
+        'SAMPLE DATA',
+        style: TextStyle(
+          color: AppColors.primary,
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
     );
   }
 
@@ -96,7 +149,7 @@ class _AdminManagePageState extends State<AdminManagePage> {
           style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
-        const Text('Sample preview', style: TextStyle(color: AppColors.muted)),
+        sampleLabel(),
         const SizedBox(height: 16),
         if (widget.reports.isEmpty)
           const Text(
@@ -105,25 +158,41 @@ class _AdminManagePageState extends State<AdminManagePage> {
           ),
         for (final report in widget.reports)
           sampleCard([
-            Text(
-              report['type']!,
-              style: const TextStyle(fontWeight: FontWeight.bold),
+            Row(
+              children: [
+                const Icon(Icons.report_outlined, color: AppColors.primary),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    report['type']!,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                const Text(
+                  'Priority',
+                  style: TextStyle(color: AppColors.muted),
+                ),
+                statusBadge(report['priority']!),
+              ],
+            ),
+            const Divider(height: 24),
             Text(
               'Reported by ${report['reporter']} about ${report['team']}',
               style: const TextStyle(color: AppColors.muted),
             ),
             const SizedBox(height: 8),
             Text(report['description']!),
-            const SizedBox(height: 12),
-            Wrap(
-              children: [
-                const Text('Priority: '),
-                statusBadge(report['priority']!),
-              ],
-            ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               key: ValueKey(report['status']),
               initialValue: report['status'],
@@ -155,7 +224,7 @@ class _AdminManagePageState extends State<AdminManagePage> {
         style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
       ),
       const SizedBox(height: 8),
-      const Text('Sample preview', style: TextStyle(color: AppColors.muted)),
+      sampleLabel(),
       const SizedBox(height: 16),
       if (isUsers) ...[
         TextField(
@@ -176,30 +245,67 @@ class _AdminManagePageState extends State<AdminManagePage> {
       if (isUsers)
         ...visibleUsers.map(
           (user) => sampleCard([
-            Text(
-              user['name']!,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            Text(
-              user['email']!,
-              style: const TextStyle(color: AppColors.muted),
-            ),
-            const SizedBox(height: 8),
-            Text('Role: ${user['role']}'),
-            Wrap(
-              children: [const Text('Status: '), statusBadge(user['status']!)],
-            ),
-            Wrap(
+            Row(
               children: [
-                TextButton(
+                const Icon(
+                  Icons.person_outline,
+                  color: AppColors.primary,
+                  size: 28,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        user['name']!,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        user['email']!,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const Divider(height: 24),
+            detailRow('Role', user['role']!),
+            Wrap(
+              spacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                const Text('Status', style: TextStyle(color: AppColors.muted)),
+                statusBadge(user['status']!),
+              ],
+            ),
+            const Divider(height: 24),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
                   onPressed: () => widget.onBlock(user),
-                  child: Text(
+                  icon: const Icon(Icons.block_outlined, size: 18),
+                  label: Text(
                     user['status'] == 'Blocked' ? 'Unblock' : 'Block',
                   ),
                 ),
-                TextButton(
+                OutlinedButton.icon(
                   onPressed: () => widget.onRemoveUser(user),
-                  child: const Text('Remove'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFFB42318),
+                    side: const BorderSide(color: Color(0xFFF0C9C5)),
+                  ),
+                  icon: const Icon(Icons.delete_outline, size: 18),
+                  label: const Text('Remove'),
                 ),
               ],
             ),
@@ -208,21 +314,58 @@ class _AdminManagePageState extends State<AdminManagePage> {
       else
         ...widget.teams.map(
           (team) => sampleCard([
-            Text(
-              team['name']!,
-              style: const TextStyle(fontWeight: FontWeight.bold),
+            Row(
+              children: [
+                const Icon(
+                  Icons.flag_outlined,
+                  color: AppColors.primary,
+                  size: 28,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        team['name']!,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        team['sport']!,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
-            Text('Sport: ${team['sport']}'),
-            Text('Captain: ${team['captain']}'),
-            Text('Players: ${team['players']}'),
-            Text('Area: ${team['area']}'),
+            const Divider(height: 24),
+            detailRow('Captain', team['captain']!),
+            detailRow('Players', team['players']!),
+            detailRow('Area', team['area']!),
             Wrap(
-              children: [const Text('Status: '), statusBadge(team['status']!)],
+              spacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                const Text('Status', style: TextStyle(color: AppColors.muted)),
+                statusBadge(team['status']!),
+              ],
             ),
-            TextButton(
+            const Divider(height: 24),
+            OutlinedButton.icon(
               onPressed: () => widget.onDeleteTeam(team),
-              child: const Text('Delete team'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: const Color(0xFFB42318),
+                side: const BorderSide(color: Color(0xFFF0C9C5)),
+              ),
+              icon: const Icon(Icons.delete_outline, size: 18),
+              label: const Text('Delete team'),
             ),
           ]),
         ),
