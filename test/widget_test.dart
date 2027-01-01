@@ -7,6 +7,42 @@ import 'package:buddy/requests_page.dart';
 import 'package:buddy/team_form_page.dart';
 
 void main() {
+  testWidgets('Buddies sample card opens details without a real action', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: RequestsPage()));
+    await tester.tap(find.text('Buddies'));
+    await tester.pumpAndSettle();
+    expect(find.text('SAMPLE GAMEBUDDY'), findsOneWidget);
+    expect(find.text('Accepted'), findsOneWidget);
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Details'));
+    await tester.pumpAndSettle();
+    expect(find.text('SAMPLE GAMEBUDDY DETAILS'), findsOneWidget);
+    await tester.drag(find.byType(ListView).last, const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(find.text('PLAYED MATCHES'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close buddy details'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Direct Chat'));
+    await tester.pump();
+    expect(
+      find.text(
+        'This is a sample GameBuddy. This action is not available yet.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Accepted'), findsOneWidget);
+  });
+
   testWidgets('Sent sample request stays pending after cancel preview', (
     tester,
   ) async {

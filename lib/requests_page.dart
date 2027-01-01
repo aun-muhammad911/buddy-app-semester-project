@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
+import 'buddy_preview.dart';
 import 'joined_match_page.dart';
 import 'sample_request_card.dart';
 import 'sent_request_card.dart';
@@ -57,6 +58,19 @@ class _RequestsPageState extends State<RequestsPage> {
     'time': '10:00 AM',
     'slots': '3 slots open',
   };
+  final sampleBuddy = const <String, String>{
+    'name': 'Sample Buddy',
+    'meta': 'Intermediate · Gulberg / Liberty',
+    'skill': 'Intermediate',
+    'team': 'Gulberg Weekend Cricket',
+    'sport': 'Cricket',
+    'venue': 'Liberty Ground',
+    'area': 'Gulberg / Liberty',
+    'date': '12/08/2026',
+    'time': '09:00 AM',
+    'roster': '5/10 joined',
+    'matches': '1 match together',
+  };
 
   final tabNames = const [
     'Manage',
@@ -97,6 +111,31 @@ class _RequestsPageState extends State<RequestsPage> {
         content: Text(
           'This is a sample team. This action is not available yet.',
         ),
+      ),
+    );
+  }
+
+  void showBuddyMessage() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'This is a sample GameBuddy. This action is not available yet.',
+        ),
+      ),
+    );
+  }
+
+  void showBuddyDetails() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) => BuddyDetailsSheet(
+        buddy: sampleBuddy,
+        onUnavailable: showBuddyMessage,
       ),
     );
   }
@@ -698,7 +737,7 @@ class _RequestsPageState extends State<RequestsPage> {
                                   ),
                                   const SizedBox(width: 5),
                                   Text(
-                                    index <= 4 ? '1' : '0',
+                                    '1',
                                     style: TextStyle(
                                       color: active
                                           ? AppColors.primary
@@ -749,6 +788,12 @@ class _RequestsPageState extends State<RequestsPage> {
                   SentRequestCard(
                     team: sampleSentTeam,
                     onCancel: confirmCancelSent,
+                  )
+                else if (selectedTab == 5)
+                  BuddyCard(
+                    buddy: sampleBuddy,
+                    onDetails: showBuddyDetails,
+                    onUnavailable: showBuddyMessage,
                   )
                 else
                   Container(
