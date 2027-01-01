@@ -188,21 +188,34 @@ class _AdminPageState extends State<AdminPage> {
                   '${reports.where((report) => report['status'] == 'Open').length}',
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Recent Activity',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: AppColors.card,
+                border: Border.all(color: AppColors.border),
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Recent Activity',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  const Divider(height: 24),
+                  if (activity.isEmpty)
+                    const Text(
+                      'No activity yet.',
+                      style: TextStyle(color: AppColors.muted),
+                    ),
+                  for (final action in activity)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(action),
+                    ),
+                ],
+              ),
             ),
-            const SizedBox(height: 10),
-            if (activity.isEmpty)
-              const Text(
-                'No activity yet.',
-                style: TextStyle(color: AppColors.muted),
-              ),
-            for (final action in activity)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(action),
-              ),
           ] else
             AdminManagePage(
               key: ValueKey(section),
@@ -241,19 +254,26 @@ class AdminCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.card,
         border: Border.all(color: AppColors.border),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: AppColors.primary),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(fontWeight: FontWeight.w600),
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(12),
             ),
+            child: Icon(icon, color: Colors.white),
           ),
-          Text(value, style: const TextStyle(color: AppColors.muted)),
+          const SizedBox(height: 16),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+          ),
+          Text(title, style: const TextStyle(color: AppColors.muted)),
         ],
       ),
     );

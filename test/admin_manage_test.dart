@@ -52,7 +52,7 @@ void main() {
     await tester.ensureVisible(find.text('Block').first);
     await tester.tap(find.text('Block').first);
     await tester.pumpAndSettle();
-    expect(find.text('Status: Blocked'), findsOneWidget);
+    expect(find.text('Blocked'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Remove').first);
     await tester.tap(find.text('Remove').first);
