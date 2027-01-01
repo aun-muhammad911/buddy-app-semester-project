@@ -3,8 +3,25 @@ import 'app_colors.dart';
 
 class AdminManagePage extends StatefulWidget {
   final String section;
+  final List<Map<String, String>> users;
+  final List<Map<String, String>> teams;
+  final List<Map<String, String>> reports;
+  final void Function(Map<String, String>) onBlock;
+  final void Function(Map<String, String>) onRemoveUser;
+  final void Function(Map<String, String>) onDeleteTeam;
+  final void Function(Map<String, String>, String) onReportStatus;
 
-  const AdminManagePage({super.key, required this.section});
+  const AdminManagePage({
+    super.key,
+    required this.section,
+    required this.users,
+    required this.teams,
+    required this.reports,
+    required this.onBlock,
+    required this.onRemoveUser,
+    required this.onDeleteTeam,
+    required this.onReportStatus,
+  });
 
   @override
   State<AdminManagePage> createState() => _AdminManagePageState();
@@ -12,54 +29,11 @@ class AdminManagePage extends StatefulWidget {
 
 class _AdminManagePageState extends State<AdminManagePage> {
   final searchController = TextEditingController();
-  String reportStatus = 'Open';
-
-  final users = const [
-    {
-      'name': 'Sample Player',
-      'email': 'player@example.com',
-      'role': 'player',
-      'status': 'Active',
-    },
-    {
-      'name': 'Sample Captain',
-      'email': 'captain@example.com',
-      'role': 'player',
-      'status': 'Active',
-    },
-  ];
-  final teams = const [
-    {
-      'name': 'Sample Cricket XI',
-      'sport': 'Cricket',
-      'captain': 'Sample Captain',
-      'players': '2/5',
-      'area': 'Gulberg',
-      'status': 'Open',
-    },
-    {
-      'name': 'Sample Football Squad',
-      'sport': 'Football',
-      'captain': 'Sample Player',
-      'players': '3/5',
-      'area': 'Clifton',
-      'status': 'Open',
-    },
-  ];
 
   @override
   void dispose() {
     searchController.dispose();
     super.dispose();
-  }
-
-  void showPreviewMessage() {
-    // shortcut: sample records par actions sirf preview hain; real data aur changes backend ke sath aayenge.
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Sample preview only. No real data was changed.'),
-      ),
-    );
   }
 
   Widget sampleCard(List<Widget> children) {
@@ -94,44 +68,52 @@ class _AdminManagePageState extends State<AdminManagePage> {
             style: TextStyle(color: AppColors.muted),
           ),
           const SizedBox(height: 16),
-          sampleCard([
+          if (widget.reports.isEmpty)
             const Text(
-              'Team report',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Reported by Sample Player about Sample Cricket XI',
+              'No reports submitted yet.',
               style: TextStyle(color: AppColors.muted),
             ),
-            const SizedBox(height: 8),
-            const Text('Sample report description.'),
-            const SizedBox(height: 12),
-            const Text(
-              'Priority: Normal',
-              style: TextStyle(color: AppColors.primary),
-            ),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
-              initialValue: reportStatus,
-              decoration: const InputDecoration(labelText: 'Status'),
-              items: ['Open', 'Reviewing', 'Resolved']
-                  .map(
-                    (status) =>
-                        DropdownMenuItem(value: status, child: Text(status)),
-                  )
-                  .toList(),
-              onChanged: (value) =>
-                  setState(() => reportStatus = value ?? 'Open'),
-            ),
-          ]),
+          for (final report in widget.reports)
+            sampleCard([
+              Text(
+                report['type']!,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Reported by ${report['reporter']} about ${report['team']}',
+                style: const TextStyle(color: AppColors.muted),
+              ),
+              const SizedBox(height: 8),
+              Text(report['description']!),
+              const SizedBox(height: 12),
+              Text(
+                'Priority: ${report['priority']}',
+                style: const TextStyle(color: AppColors.primary),
+              ),
+              const SizedBox(height: 8),
+              DropdownButtonFormField<String>(
+                key: ValueKey(report['status']),
+                initialValue: report['status'],
+                decoration: const InputDecoration(labelText: 'Status'),
+                items: ['Open', 'Reviewing', 'Resolved']
+                    .map(
+                      (status) =>
+                          DropdownMenuItem(value: status, child: Text(status)),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  if (value != null) widget.onReportStatus(report, value);
+                },
+              ),
+            ]),
         ],
       );
     }
 
     final isUsers = widget.section == 'Manage Users';
     final query = searchController.text.trim().toLowerCase();
-    final visibleUsers = users.where((user) {
+    final visibleUsers = widget.users.where((user) {
       return user['name']!.toLowerCase().contains(query) ||
           user['email']!.toLowerCase().contains(query);
     }).toList();
@@ -163,7 +145,7 @@ class _AdminManagePageState extends State<AdminManagePage> {
             'No users found.',
             style: TextStyle(color: AppColors.muted),
           ),
-        if (!isUsers && teams.isEmpty)
+        if (!isUsers && widget.teams.isEmpty)
           const Text(
             'No teams found.',
             style: TextStyle(color: AppColors.muted),
@@ -185,11 +167,13 @@ class _AdminManagePageState extends State<AdminManagePage> {
               Row(
                 children: [
                   TextButton(
-                    onPressed: showPreviewMessage,
-                    child: const Text('Block'),
+                    onPressed: () => widget.onBlock(user),
+                    child: Text(
+                      user['status'] == 'Blocked' ? 'Unblock' : 'Block',
+                    ),
                   ),
                   TextButton(
-                    onPressed: showPreviewMessage,
+                    onPressed: () => widget.onRemoveUser(user),
                     child: const Text('Remove'),
                   ),
                 ],
@@ -197,7 +181,7 @@ class _AdminManagePageState extends State<AdminManagePage> {
             ]),
           )
         else
-          ...teams.map(
+          ...widget.teams.map(
             (team) => sampleCard([
               Text(
                 team['name']!,
@@ -210,7 +194,7 @@ class _AdminManagePageState extends State<AdminManagePage> {
               Text('Area: ${team['area']}'),
               Text('Status: ${team['status']}'),
               TextButton(
-                onPressed: showPreviewMessage,
+                onPressed: () => widget.onDeleteTeam(team),
                 child: const Text('Delete team'),
               ),
             ]),

@@ -12,6 +12,80 @@ class AdminPage extends StatefulWidget {
 
 class _AdminPageState extends State<AdminPage> {
   String section = 'Dashboard Overview';
+  final users = <Map<String, String>>[
+    {
+      'name': 'Sample Player',
+      'email': 'player@example.com',
+      'role': 'player',
+      'status': 'Active',
+    },
+    {
+      'name': 'Sample Captain',
+      'email': 'captain@example.com',
+      'role': 'player',
+      'status': 'Active',
+    },
+  ];
+  final teams = <Map<String, String>>[
+    {
+      'name': 'Sample Cricket XI',
+      'sport': 'Cricket',
+      'captain': 'Sample Captain',
+      'players': '2/5',
+      'area': 'Gulberg',
+      'status': 'Open',
+    },
+    {
+      'name': 'Sample Football Squad',
+      'sport': 'Football',
+      'captain': 'Sample Player',
+      'players': '3/5',
+      'area': 'Clifton',
+      'status': 'Open',
+    },
+  ];
+  final reports = <Map<String, String>>[
+    {
+      'type': 'Team report',
+      'reporter': 'Sample Player',
+      'team': 'Sample Cricket XI',
+      'description': 'Sample report description.',
+      'priority': 'Normal',
+      'status': 'Open',
+    },
+  ];
+  final activity = <String>[];
+
+  void toggleBlock(Map<String, String> user) {
+    setState(() {
+      user['status'] = user['status'] == 'Blocked' ? 'Active' : 'Blocked';
+      activity.insert(
+        0,
+        '${user['status'] == 'Blocked' ? 'Blocked' : 'Unblocked'} ${user['name']}',
+      );
+    });
+  }
+
+  void removeUser(Map<String, String> user) {
+    setState(() {
+      users.remove(user);
+      activity.insert(0, 'Removed ${user['name']}');
+    });
+  }
+
+  void deleteTeam(Map<String, String> team) {
+    setState(() {
+      teams.remove(team);
+      activity.insert(0, 'Deleted ${team['name']}');
+    });
+  }
+
+  void updateReport(Map<String, String> report, String status) {
+    setState(() {
+      report['status'] = status;
+      activity.insert(0, 'Marked ${report['type']} as $status');
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,24 +144,61 @@ class _AdminPageState extends State<AdminPage> {
             ),
           ),
           const SizedBox(height: 20),
-          if (section == 'Dashboard Overview') ...const [
-            Text(
+          if (section == 'Dashboard Overview') ...[
+            const Text(
               'Dashboard Overview',
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
-            SizedBox(height: 20),
-            AdminCard(title: 'Users', icon: Icons.people_outline),
-            AdminCard(title: 'Teams', icon: Icons.flag_outlined),
-            AdminCard(title: 'Open reports', icon: Icons.report_outlined),
-            SizedBox(height: 16),
-            Text(
+            const SizedBox(height: 6),
+            const Text(
+              'Sample preview',
+              style: TextStyle(color: AppColors.muted),
+            ),
+            const SizedBox(height: 20),
+            AdminCard(
+              title: 'Users',
+              icon: Icons.people_outline,
+              value: '${users.length}',
+            ),
+            AdminCard(
+              title: 'Teams',
+              icon: Icons.flag_outlined,
+              value: '${teams.length}',
+            ),
+            AdminCard(
+              title: 'Open reports',
+              icon: Icons.report_outlined,
+              value:
+                  '${reports.where((report) => report['status'] == 'Open').length}',
+            ),
+            const SizedBox(height: 16),
+            const Text(
               'Recent Activity',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
-            SizedBox(height: 10),
-            Text('No activity yet.', style: TextStyle(color: AppColors.muted)),
+            const SizedBox(height: 10),
+            if (activity.isEmpty)
+              const Text(
+                'No activity yet.',
+                style: TextStyle(color: AppColors.muted),
+              ),
+            for (final action in activity)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(action),
+              ),
           ] else
-            AdminManagePage(key: ValueKey(section), section: section),
+            AdminManagePage(
+              key: ValueKey(section),
+              section: section,
+              users: users,
+              teams: teams,
+              reports: reports,
+              onBlock: toggleBlock,
+              onRemoveUser: removeUser,
+              onDeleteTeam: deleteTeam,
+              onReportStatus: updateReport,
+            ),
         ],
       ),
     );
@@ -97,8 +208,14 @@ class _AdminPageState extends State<AdminPage> {
 class AdminCard extends StatelessWidget {
   final String title;
   final IconData icon;
+  final String value;
 
-  const AdminCard({super.key, required this.title, required this.icon});
+  const AdminCard({
+    super.key,
+    required this.title,
+    required this.icon,
+    required this.value,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -120,7 +237,7 @@ class AdminCard extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
-          const Text('—', style: TextStyle(color: AppColors.muted)),
+          Text(value, style: const TextStyle(color: AppColors.muted)),
         ],
       ),
     );

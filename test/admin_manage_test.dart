@@ -3,6 +3,66 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('Sample admin actions update lists and dashboard', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: AdminPage()));
+
+    Future<void> openSection(String name) async {
+      final chip = find.widgetWithText(ChoiceChip, name);
+      await tester.ensureVisible(chip);
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+    }
+
+    await openSection('Manage Users');
+    await tester.ensureVisible(find.text('Block').first);
+    await tester.tap(find.text('Block').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Status: Blocked'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Remove').first);
+    await tester.tap(find.text('Remove').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Sample Player'), findsNothing);
+
+    await openSection('Manage Teams');
+    await tester.ensureVisible(find.text('Delete team').first);
+    await tester.tap(find.text('Delete team').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Sample Cricket XI'), findsNothing);
+
+    await openSection('Reports & Complaints');
+    await tester.ensureVisible(find.text('Open'));
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Resolved').last);
+    await tester.pumpAndSettle();
+
+    await openSection('Dashboard Overview');
+    expect(
+      tester.widget<AdminCard>(find.widgetWithText(AdminCard, 'Users')).value,
+      '1',
+    );
+    expect(
+      tester.widget<AdminCard>(find.widgetWithText(AdminCard, 'Teams')).value,
+      '1',
+    );
+    expect(
+      tester
+          .widget<AdminCard>(find.widgetWithText(AdminCard, 'Open reports'))
+          .value,
+      '0',
+    );
+    expect(find.text('Blocked Sample Player'), findsOneWidget);
+    expect(find.text('Deleted Sample Cricket XI'), findsOneWidget);
+  });
+
   testWidgets('Admin sections show sample users, teams and reports', (
     tester,
   ) async {
