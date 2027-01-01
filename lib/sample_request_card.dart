@@ -2,16 +2,18 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
-class ManagementRequestCard extends StatelessWidget {
+class SampleRequestCard extends StatelessWidget {
   final Map<String, String> team;
-  final VoidCallback onApprove;
-  final VoidCallback onReject;
+  final bool isInvite;
+  final VoidCallback onAccept;
+  final VoidCallback onDecline;
 
-  const ManagementRequestCard({
+  const SampleRequestCard({
     super.key,
     required this.team,
-    required this.onApprove,
-    required this.onReject,
+    this.isInvite = false,
+    required this.onAccept,
+    required this.onDecline,
   });
 
   @override
@@ -27,9 +29,9 @@ class ManagementRequestCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'SAMPLE PLAYER REQUEST',
-            style: TextStyle(
+          Text(
+            isInvite ? 'SAMPLE CAPTAIN INVITE' : 'SAMPLE PLAYER REQUEST',
+            style: const TextStyle(
               color: AppColors.primary,
               fontSize: 11,
               fontWeight: FontWeight.bold,
@@ -45,20 +47,25 @@ class ManagementRequestCard extends StatelessWidget {
                 child: Icon(Icons.person_outline, color: AppColors.primary),
               ),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Sample Player',
-                      style: TextStyle(
+                      isInvite ? 'Sample Captain' : 'Sample Player',
+                      style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     Text(
-                      'Player request · Intermediate',
-                      style: TextStyle(fontSize: 12, color: AppColors.muted),
+                      isInvite
+                          ? 'Captain invite · Intermediate'
+                          : 'Player request · Intermediate',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.muted,
+                      ),
                     ),
                   ],
                 ),
@@ -91,15 +98,18 @@ class ManagementRequestCard extends StatelessWidget {
             ),
             child: Row(
               children: [
-                const Icon(Icons.sports_cricket, color: AppColors.primary),
+                Icon(
+                  isInvite ? Icons.sports_tennis : Icons.sports_cricket,
+                  color: AppColors.primary,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'REQUESTED MATCH',
-                        style: TextStyle(
+                      Text(
+                        isInvite ? 'INVITED TO MATCH' : 'REQUESTED MATCH',
+                        style: const TextStyle(
                           color: AppColors.primary,
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
@@ -139,17 +149,17 @@ class ManagementRequestCard extends StatelessWidget {
             children: [
               Expanded(
                 child: FilledButton.icon(
-                  onPressed: onApprove,
+                  onPressed: onAccept,
                   icon: const Icon(Icons.check_circle_outline, size: 18),
-                  label: const Text('Approve'),
+                  label: Text(isInvite ? 'Join match' : 'Approve'),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: onReject,
+                  onPressed: onDecline,
                   icon: const Icon(Icons.person_remove_outlined, size: 18),
-                  label: const Text('Reject'),
+                  label: Text(isInvite ? 'Decline' : 'Reject'),
                 ),
               ),
             ],

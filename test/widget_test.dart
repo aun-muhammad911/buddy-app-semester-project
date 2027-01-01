@@ -7,6 +7,49 @@ import 'package:buddy/requests_page.dart';
 import 'package:buddy/team_form_page.dart';
 
 void main() {
+  testWidgets('Invite preview keeps its pending status', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: RequestsPage()));
+    await tester.tap(find.text('Invites'));
+    await tester.pumpAndSettle();
+    expect(find.text('SAMPLE CAPTAIN INVITE'), findsOneWidget);
+    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Join match'));
+    await tester.pump();
+    expect(
+      find.text('Sample invite only. No invitation was accepted.'),
+      findsOneWidget,
+    );
+    expect(find.text('Pending'), findsOneWidget);
+    ScaffoldMessenger.of(
+      tester.element(find.byType(RequestsPage)),
+    ).removeCurrentSnackBar();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Decline'));
+    await tester.pumpAndSettle();
+    expect(find.text('Decline invite?'), findsOneWidget);
+    await tester.tap(find.text('Keep invite'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pending'), findsOneWidget);
+
+    await tester.tap(find.text('Decline'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Decline').last);
+    await tester.pump();
+    expect(
+      find.text('Sample invite only. No invitation was declined.'),
+      findsOneWidget,
+    );
+    expect(find.text('Pending'), findsOneWidget);
+  });
+
   testWidgets('Manage sample request does not change status', (tester) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1;

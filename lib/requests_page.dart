@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 import 'joined_match_page.dart';
-import 'management_request_card.dart';
+import 'sample_request_card.dart';
 
 class RequestsPage extends StatefulWidget {
   const RequestsPage({super.key});
@@ -37,6 +37,15 @@ class _RequestsPageState extends State<RequestsPage> {
     'captain': 'Sample Captain',
     'player': 'Sample Player',
     'description': 'A friendly football match for the weekend.',
+  };
+  final sampleInviteTeam = const <String, String>{
+    'name': 'Gulberg Badminton Club',
+    'sport': 'Badminton',
+    'venue': 'Gulberg Sports Hall',
+    'area': 'Gulberg / Liberty',
+    'date': '29/12/2026',
+    'time': '07:00 PM',
+    'slots': '1 slot open',
   };
 
   final tabNames = const [
@@ -85,6 +94,37 @@ class _RequestsPageState extends State<RequestsPage> {
   void showRequestMessage(String action) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Sample request only. No player was $action.')),
+    );
+  }
+
+  void showInviteMessage(String action) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Sample invite only. No invitation was $action.')),
+    );
+  }
+
+  void confirmDeclineInvite() {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Decline invite?'),
+        content: Text(
+          'Decline Sample Captain\'s invite to join ${sampleInviteTeam['name']}?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Keep invite'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              showInviteMessage('declined');
+            },
+            child: const Text('Decline'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -617,7 +657,7 @@ class _RequestsPageState extends State<RequestsPage> {
                                   ),
                                   const SizedBox(width: 5),
                                   Text(
-                                    index <= 2 ? '1' : '0',
+                                    index <= 3 ? '1' : '0',
                                     style: TextStyle(
                                       color: active
                                           ? AppColors.primary
@@ -648,15 +688,22 @@ class _RequestsPageState extends State<RequestsPage> {
                 ),
                 const SizedBox(height: 18),
                 if (selectedTab == 0)
-                  ManagementRequestCard(
+                  SampleRequestCard(
                     team: sampleTeam,
-                    onApprove: () => showRequestMessage('approved'),
-                    onReject: confirmReject,
+                    onAccept: () => showRequestMessage('approved'),
+                    onDecline: confirmReject,
                   )
                 else if (selectedTab == 1)
                   createdTeamCard()
                 else if (selectedTab == 2)
                   joinedTeamCard()
+                else if (selectedTab == 3)
+                  SampleRequestCard(
+                    team: sampleInviteTeam,
+                    isInvite: true,
+                    onAccept: () => showInviteMessage('accepted'),
+                    onDecline: confirmDeclineInvite,
+                  )
                 else
                   Container(
                     width: double.infinity,
