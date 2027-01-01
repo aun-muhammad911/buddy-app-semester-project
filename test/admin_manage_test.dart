@@ -12,12 +12,17 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const MaterialApp(home: AdminPage()));
+    expect(find.text('Recent Activity'), findsOneWidget);
+    expect(find.text('Tournaments'), findsNothing);
+    expect(find.text('City Launches'), findsNothing);
+    expect(find.text('Sports Catalog'), findsNothing);
 
     await tester.ensureVisible(find.text('Manage Users'));
     await tester.tap(find.text('Manage Users'));
     await tester.pumpAndSettle();
     expect(find.text('Community Members'), findsOneWidget);
     expect(find.text('Sample Player'), findsOneWidget);
+    expect(find.text('Premium users'), findsNothing);
 
     await tester.enterText(find.byType(TextField), 'Captain');
     await tester.pump();

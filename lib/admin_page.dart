@@ -75,51 +75,17 @@ class _AdminPageState extends State<AdminPage> {
               'Dashboard Overview',
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
-            SizedBox(height: 6),
-            Text(
-              'GameBuddy admin panel',
-              style: TextStyle(color: AppColors.muted),
-            ),
             SizedBox(height: 20),
             AdminCard(title: 'Users', icon: Icons.people_outline),
             AdminCard(title: 'Teams', icon: Icons.flag_outlined),
             AdminCard(title: 'Open reports', icon: Icons.report_outlined),
-            AdminCard(title: 'Rate limit buckets', icon: Icons.shield_outlined),
             SizedBox(height: 16),
             Text(
-              'Community Health',
+              'Recent Activity',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             SizedBox(height: 10),
-            Text(
-              'Active users   —     Blocked users   —',
-              style: TextStyle(color: AppColors.muted),
-            ),
-            SizedBox(height: 24),
-            Text(
-              'Match Pipeline',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            SizedBox(height: 10),
-            Text(
-              'Open teams   —     Full teams   —',
-              style: TextStyle(color: AppColors.muted),
-            ),
-            SizedBox(height: 24),
-            Text(
-              'Revenue & Founders',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            SizedBox(height: 10),
-            Text(
-              'Pending payments   —     City founders   —',
-              style: TextStyle(color: AppColors.muted),
-            ),
-            SizedBox(height: 24),
-            Text(
-              'No dashboard data yet.',
-              style: TextStyle(color: AppColors.muted),
-            ),
+            Text('No activity yet.', style: TextStyle(color: AppColors.muted)),
           ] else
             AdminManagePage(key: ValueKey(section), section: section),
         ],

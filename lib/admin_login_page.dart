@@ -100,7 +100,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    'Admin workspace',
+                    'Separate secure operations workspace',
                     style: TextStyle(color: AppColors.muted),
                   ),
                   const SizedBox(height: 28),

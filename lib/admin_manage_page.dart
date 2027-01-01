@@ -12,8 +12,6 @@ class AdminManagePage extends StatefulWidget {
 
 class _AdminManagePageState extends State<AdminManagePage> {
   final searchController = TextEditingController();
-  String city = 'All';
-  String premium = 'All';
   String reportStatus = 'Open';
 
   final users = const [
@@ -21,17 +19,13 @@ class _AdminManagePageState extends State<AdminManagePage> {
       'name': 'Sample Player',
       'email': 'player@example.com',
       'role': 'player',
-      'premium': 'Normal',
       'status': 'Active',
-      'city': 'Lahore',
     },
     {
       'name': 'Sample Captain',
       'email': 'captain@example.com',
       'role': 'player',
-      'premium': 'Premium',
       'status': 'Active',
-      'city': 'Karachi',
     },
   ];
   final teams = const [
@@ -40,7 +34,6 @@ class _AdminManagePageState extends State<AdminManagePage> {
       'sport': 'Cricket',
       'captain': 'Sample Captain',
       'players': '2/5',
-      'city': 'Lahore',
       'area': 'Gulberg',
       'status': 'Open',
     },
@@ -49,7 +42,6 @@ class _AdminManagePageState extends State<AdminManagePage> {
       'sport': 'Football',
       'captain': 'Sample Player',
       'players': '3/5',
-      'city': 'Karachi',
       'area': 'Clifton',
       'status': 'Open',
     },
@@ -140,14 +132,8 @@ class _AdminManagePageState extends State<AdminManagePage> {
     final isUsers = widget.section == 'Manage Users';
     final query = searchController.text.trim().toLowerCase();
     final visibleUsers = users.where((user) {
-      return (user['name']!.toLowerCase().contains(query) ||
-              user['email']!.toLowerCase().contains(query)) &&
-          (city == 'All' || user['city'] == city) &&
-          (premium == 'All' || user['premium'] == premium);
-    }).toList();
-    final visibleTeams = teams.where((team) {
-      return team['name']!.toLowerCase().contains(query) &&
-          (city == 'All' || team['city'] == city);
+      return user['name']!.toLowerCase().contains(query) ||
+          user['email']!.toLowerCase().contains(query);
     }).toList();
 
     return Column(
@@ -160,37 +146,16 @@ class _AdminManagePageState extends State<AdminManagePage> {
         const SizedBox(height: 8),
         const Text('Sample preview', style: TextStyle(color: AppColors.muted)),
         const SizedBox(height: 16),
-        TextField(
-          controller: searchController,
-          onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            hintText: isUsers ? 'Search users' : 'Search teams',
-            prefixIcon: const Icon(Icons.search),
-          ),
-        ),
-        const SizedBox(height: 12),
-        DropdownButtonFormField<String>(
-          initialValue: city,
-          decoration: const InputDecoration(labelText: 'City'),
-          items: ['All', 'Lahore', 'Karachi']
-              .map((item) => DropdownMenuItem(value: item, child: Text(item)))
-              .toList(),
-          onChanged: (value) => setState(() => city = value ?? 'All'),
-        ),
         if (isUsers) ...[
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            children: ['All', 'Premium', 'Normal']
-                .map(
-                  (item) => ChoiceChip(
-                    label: Text(item == 'All' ? 'All users' : '$item users'),
-                    selected: premium == item,
-                    onSelected: (_) => setState(() => premium = item),
-                  ),
-                )
-                .toList(),
+          TextField(
+            controller: searchController,
+            onChanged: (_) => setState(() {}),
+            decoration: const InputDecoration(
+              hintText: 'Search users',
+              prefixIcon: Icon(Icons.search),
+            ),
           ),
+          const SizedBox(height: 12),
         ],
         const SizedBox(height: 16),
         if (isUsers && visibleUsers.isEmpty)
@@ -198,7 +163,7 @@ class _AdminManagePageState extends State<AdminManagePage> {
             'No users found.',
             style: TextStyle(color: AppColors.muted),
           ),
-        if (!isUsers && visibleTeams.isEmpty)
+        if (!isUsers && teams.isEmpty)
           const Text(
             'No teams found.',
             style: TextStyle(color: AppColors.muted),
@@ -216,7 +181,6 @@ class _AdminManagePageState extends State<AdminManagePage> {
               ),
               const SizedBox(height: 8),
               Text('Role: ${user['role']}'),
-              Text('Premium: ${user['premium']}'),
               Text('Status: ${user['status']}'),
               Row(
                 children: [
@@ -233,7 +197,7 @@ class _AdminManagePageState extends State<AdminManagePage> {
             ]),
           )
         else
-          ...visibleTeams.map(
+          ...teams.map(
             (team) => sampleCard([
               Text(
                 team['name']!,
@@ -243,7 +207,6 @@ class _AdminManagePageState extends State<AdminManagePage> {
               Text('Sport: ${team['sport']}'),
               Text('Captain: ${team['captain']}'),
               Text('Players: ${team['players']}'),
-              Text('City: ${team['city']}'),
               Text('Area: ${team['area']}'),
               Text('Status: ${team['status']}'),
               TextButton(
